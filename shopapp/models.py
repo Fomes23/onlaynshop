@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 
 
 # 1. Kategoriya modeli - mahsulotlarni guruhlash uchun (masalan: Elektronika, Kiyimlar)
@@ -15,6 +16,12 @@ class Category(models.Model):
         ]
         verbose_name = 'category'  # Admin panelda bittalik nomi
         verbose_name_plural = 'categories'  # Admin panelda ko'plik nomi (Django odatda 's' qo'shadi, bu yerda o'zimiz to'g'irladik)
+
+    def get_absolute_url(self):
+        # 'reverse' funksiyasi URL nomini (name) oladi va unga mos keladigan haqiqiy manzilni qaytaradi.
+        # Masalan: 'shopapp:product_list_by_category' nomli URLga self.slug (masalan: 'smartfonlar')ni qo'shadi.
+        # Natija: /shopapp/smartfonlar/
+        return reverse('shopapp:product_list_by_category', args=[self.slug])
 
     def __str__(self):
         return self.name  # Obyekt chaqirilganda uning nomi ko'rinadi
@@ -52,6 +59,12 @@ class Product(models.Model):
             models.Index(fields=['name']),  # Nomi bo'yicha qidiruv indeksi
             models.Index(fields=['-created']),  # Yangi qo'shilgan mahsulotlarni tezroq topish uchun (teskari tartib)
         ]
+
+    def get_absolute_url(self):
+        # Bu yerda mahsulotning ID va Slug ma'lumotlarini URLga joylashtiradi.
+        # Masalan: ID=5 va Slug='iphone-15' bo'lsa.
+        # Natija: /shopapp/5/iphone-15/
+        return reverse('shopapp:product_detail', args=[self.id, self.slug])
 
     def __str__(self):
         return self.name
